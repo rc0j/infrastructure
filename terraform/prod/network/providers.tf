@@ -1,6 +1,4 @@
 terraform {
-  required_version = ">= 1.5.0"
-
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
@@ -9,13 +7,9 @@ terraform {
   }
 }
 
-module "globals" {
-  source = "../_globals"
-}
-
 provider "proxmox" {
-  endpoint = module.globals.proxmox_nodes["orion"].endpoint
+  endpoint = "https://192.168.100.20:8006/"
   insecure = true
-  username = var.proxmox_username
+  username = "root@pam"
   password = var.proxmox_admin_password
 }
