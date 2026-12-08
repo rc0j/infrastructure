@@ -2,19 +2,21 @@ resource "proxmox_vm_qemu" "cloudinit" {
   count = 1 # keep this: the existing state file refers to cloudinit[0]
 
   # --- Identity ---
-  name        = "VLNEXTCLOUD"
+  name        = "VLDRIVE"
   vmid        = 192101
   target_node = "orion"
   description = "This VM is created and is managed by Terraform. Any manual changes to this VM may be overwritten by Terraform during the next apply."
   clone       = "debian-template-restore" # template to copy from
   vm_state    = "running"                 # Terraform keeps the VM powered on
-  onboot      = true                      # start when Proxmox boots
+  tags        = "always_on;do_not_delete;prod"
+  onboot      = true # start when Proxmox boots
 
   # --- Size ---
-  cores   = 2
-  sockets = 1
-  memory  = 2096 # MB
-  scsihw  = "virtio-scsi-pci"
+  cores    = 1
+  sockets  = 1
+  cpu_type = "x86-64-v2-AES" # CPU model shown in Proxmox (Hardware > Processors)
+  memory   = 1596            # MB
+  scsihw   = "virtio-scsi-pci"
 
   # --- Cloud-init (network + SSH) ---
   os_type   = "cloud-init"
@@ -43,10 +45,11 @@ resource "proxmox_vm_qemu" "cloudinit" {
 
   # --- Network card ---
   network {
-    id      = 0
-    model   = "virtio"
-    macaddr = "BC:24:11:A8:64:68"
-    bridge  = "vmbr0"
+    id       = 0
+    model    = "virtio"
+    macaddr  = "bc:24:11:a3:4a:11"
+    bridge   = "vmbr0"
+    firewall = true
   }
 
   # --- Startup order (-1 = Proxmox default, not set) ---
