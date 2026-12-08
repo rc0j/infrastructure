@@ -29,13 +29,13 @@ flowchart TB
 
 Provisioning works in layers, and each layer owns one thing:
 
-1. **Terraform (`servers/`)** creates the VM by cloning a cloud-init template. It sets the
+1. **Terraform (`compute/`)** creates the VM by cloning a cloud-init template. It sets the
    CPU, RAM, disk, MAC, static IP and root SSH keys.
 2. **Terraform (`network/`)** attaches a Proxmox firewall security group to the VM.
 3. **Ansible (`main.yml`)** sets up the baseline: an admin user with sudo, SSH keys and
    hardening, bashrc, swap, MOTD and SNMP for Centreon.
 4. **Docker Compose (`docker/`)** runs the actual service.
-5. **Terraform (`services/AdGuard`)** publishes a friendly local DNS name for it.
+5. **Terraform (`dns/`)** publishes a friendly local DNS name for it.
 
 ## Physical hosts
 
@@ -51,7 +51,7 @@ Provisioning works in layers, and each layer owns one thing:
 
 ## Virtual machines
 
-Values come from `terraform/prod/servers/*/terraform.tfvars`, the Ansible inventory and
+Values come from `terraform/prod/compute/*/main.tf`, the Ansible inventory and
 the firewall config. ⚠ marks a place where the sources disagree (see
 [known issues](known-issues.md#configuration-drift)).
 

@@ -42,6 +42,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "vaultwar
     dport   = "22"
     comment = "Allow SSH"
     log     = "info"
+    source  = "192.168.100.0/24"
   }
 
   rule {
@@ -54,27 +55,27 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "vaultwar
   }
 
   rule {
-    type   = "in"
-    action = "ACCEPT"
-    proto  = "icmp"
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "icmp"
     comment = "Allow ICMP"
     log     = "info"
   }
 
-  rule { 
-    type   = "in"
-    action = "ACCEPT"
-    proto  = "tcp"
-    dport  = "161"
+  rule {
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = "161"
     comment = "Allow SNMP"
     log     = "info"
   }
 
-  rule { 
-    type   = "in"
-    action = "ACCEPT"
-    proto  = "udp"
-    dport  = "161"
+  rule {
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "udp"
+    dport   = "161"
     comment = "Allow SNMP"
     log     = "info"
   }
@@ -198,7 +199,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "vlnode01
   }
 
   rule {
-    type   = "in"
+    type    = "in"
     action  = "ACCEPT"
     proto   = "tcp"
     dport   = "8082"
@@ -207,94 +208,94 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "vlnode01
   }
 
   rule {
-    type  = "in"
-    action = "ACCEPT"
-    proto  = "tcp"
-    dport  = "5984"
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = "5984"
     comment = "Allow Obsidian Sync"
     log     = "info"
   }
 
   rule {
-    type  = "in"
-    action = "ACCEPT"
-    proto  = "tcp"
-    dport  = "22000"
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = "22000"
     comment = "Allow Syncthing"
     log     = "info"
   }
 
   rule {
-    type  = "in"
-    action = "ACCEPT"
-    proto  = "udp"
-    dport  = "22000"
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "udp"
+    dport   = "22000"
     comment = "Allow Syncthing"
     log     = "info"
   }
 
   rule {
-    type  = "in"
-    action = "ACCEPT"
-    proto  = "tcp"
-    dport  = "8384"
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = "8384"
     comment = "Allow Syncthing web UI"
     log     = "info"
   }
 
   rule {
-    type  = "in"
-    action = "ACCEPT"
-    proto  = "udp"
-    dport  = "21027"
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "udp"
+    dport   = "21027"
     comment = "Allow Syncthing discovery"
     log     = "info"
   }
   rule {
-    type  = "in"
-    action = "ACCEPT"
-    proto  = "udp"
-    dport  = "22067"
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "udp"
+    dport   = "22067"
     comment = "Allow Syncthing Relay Protocol Data Fallback"
     log     = "info"
   }
   rule {
-    type  = "in"
-    action = "ACCEPT"
-    proto  = "tcp"
-    dport  = "21027"
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = "21027"
     comment = "Allow Syncthing discovery"
     log     = "info"
   }
   rule {
-    type  = "in"
-    action = "ACCEPT"
-    proto  = "udp"
-    dport  = "21027"
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "udp"
+    dport   = "21027"
     comment = "Allow Syncthing discovery"
     log     = "info"
   }
   rule {
-    type  = "in"
-    action = "ACCEPT"
-    proto  = "tcp"
-    dport  = "22067"
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = "22067"
     comment = "Allow Syncthing Relay Protocol Data Fallback"
     log     = "info"
   }
   rule {
-    type  = "in"
-    action = "ACCEPT"
-    proto  = "udp"
-    dport  = "22067"
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "udp"
+    dport   = "22067"
     comment = "Allow Syncthing Relay Protocol Data Fallback"
     log     = "info"
   }
   rule {
-    type  = "in"
-    action = "ACCEPT"
-    proto  = "tcp"
-    dport  = "22068"
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = "22068"
     comment = "Allow Syncthing Relay Protocol Control Fallback"
     log     = "info"
   }
@@ -312,7 +313,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "vlnode01
     comment = "Allow outbound traffic"
     log     = "info"
   }
-  
+
 }
 
 
@@ -345,7 +346,7 @@ resource "proxmox_virtual_environment_firewall_rules" "vlnode01_vm_rules" {
 resource "proxmox_virtual_environment_cluster_firewall_security_group" "immich_sg" {
   name    = "immich-sg"
   comment = "Default-deny inbound profile for Immich"
-  
+
   # --------------------------------------------------------
   # INBOUND
   # --------------------------------------------------------
@@ -392,7 +393,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "immich_s
     comment = "Allow SNMP"
     log     = "info"
   }
-  
+
   # --------------------------------------------------------
   # OUTBOUND
   # --------------------------------------------------------
@@ -475,7 +476,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "adguard_
     log     = "info"
   }
 
-  rule { 
+  rule {
     type    = "in"
     action  = "ACCEPT"
     proto   = "udp"
@@ -556,7 +557,7 @@ resource "proxmox_virtual_environment_cluster_firewall_security_group" "openclou
     log     = "info"
   }
 
-  rule { 
+  rule {
     type    = "in"
     action  = "ACCEPT"
     proto   = "udp"

@@ -10,7 +10,7 @@ because merging to `main` *is* the deploy.
 | Workflow | Trigger paths | What it does |
 |----------|---------------|--------------|
 | `orion-firewall.yml` (`terraform_firewall_update`) | `terraform/prod/network/**` | Runs Terraform in a `hashicorp/terraform` container: restores state, `init`, `plan -out`, `apply`, then saves state |
-| `adguard-dns.yml` (`adguard_dns_update`) | `terraform/prod/services/AdGuard/adguard-dns/**` | Same pattern for the DNS rewrites |
+| `adguard-dns.yml` (`adguard_dns_update`) | `terraform/prod/dns/adguard-rewrites/**` | Same pattern for the DNS rewrites |
 | `vaultwarden.yml` | `docker/vaultwarden-docker/{docker-compose.yml,update_vaultwarden.sh}` | SSHes to the `bitwarden` host and runs `update_vaultwarden.sh` |
 
 ### How Terraform state is handled in CI
@@ -22,7 +22,7 @@ directory, and after `apply` it copies it back:
 | Module | State file on runner host |
 |--------|---------------------------|
 | `network/` | `/var/local/terraform-state/firewall.tfstate` |
-| `services/AdGuard/adguard-dns/` | `/var/local/terraform-state/adguard-dns.tfstate` |
+| `dns/adguard-rewrites/` | `/var/local/terraform-state/adguard-dns.tfstate` |
 
 **Back up `/var/local/terraform-state`.** If those files are lost, the next run will try
 to create resources that already exist.
@@ -142,7 +142,7 @@ Example cron entries for the scheduler (run as root on a PVE node):
 
 ## Runbooks
 
-**Add a DNS name.** Add `"name" = "ip"` to `terraform/prod/services/AdGuard/adguard-dns/dns.tf`,
+**Add a DNS name.** Add `"name" = "ip"` to `terraform/prod/dns/adguard-rewrites/main.tf`,
 open a PR and merge it. Then check with `nslookup name 192.168.100.97`.
 
 **Open a firewall port for a VM.** Add a `rule {}` block to that VM's security group in

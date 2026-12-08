@@ -30,10 +30,9 @@ infrastructure/
 │   ├── centreon/         # Nagios/Centreon check plugins + ntfy notification commands
 │   └── proxmox/          # Backup, health-check and VM scheduling scripts for PVE hosts
 ├── terraform/prod/
-│   ├── default/host-example/  # Template to copy when creating a new VM
-│   ├── servers/<VMNAME>/      # One root module per VM (local state)
+│   ├── compute/<vm>/          # One root module per VM (local state)
 │   ├── network/               # Proxmox cluster firewall + security groups (CI-applied)
-│   └── services/AdGuard/      # DNS rewrites (CI-applied) and filter lists
+│   └── dns/                   # AdGuard rewrites (CI-applied) and filter lists
 └── renovate.json         # Renovate keeps image tags & provider versions current
 ```
 
@@ -43,7 +42,7 @@ infrastructure/
 |-------|------|-------|
 | Hypervisor | Proxmox VE 9.1 (2 nodes) | `orion`, `orion-node02` |
 | VM provisioning | Terraform + `telmate/proxmox` 3.0.2-rc10 | Cloud-init clones of a Debian/Alma template |
-| Firewall | Terraform + `bpg/proxmox` 0.118.0 | Per-VM security groups, default-deny inbound |
+| Firewall | Terraform + `bpg/proxmox` 0.122.0 | Per-VM security groups, default-deny inbound |
 | DNS | AdGuard Home, managed with `gmichels/adguard` | Local rewrites + block/allow lists |
 | Config management | Ansible (run by hand or via Semaphore UI) | Users, SSH, SNMP, swap, MOTD |
 | Workloads | Docker Compose (some Swarm variants) | One stack per directory |
@@ -58,7 +57,8 @@ infrastructure/
 # or install terraform + ansible locally.
 
 # Provision / change a VM
-cd terraform/prod/servers/VLIMMICH
+export TF_VAR_proxmox_admin_password=...
+cd terraform/prod/compute/vlimmich
 terraform init && terraform plan && terraform apply
 
 # Apply the baseline config to one host (the reboot role is skipped here; see ansible.md)

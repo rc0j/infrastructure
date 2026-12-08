@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths:
-      - 'terraform/prod/services/AdGuard/adguard-dns/**'
+      - 'terraform/prod/dns/adguard-rewrites/**'
       - '.github/workflows/adguard-dns.yml'
 
 jobs:
@@ -18,7 +18,7 @@ jobs:
         - /var/local/terraform-state:/opt/terraform-state:rw
 
     env:
-      TF_DIR: "terraform/prod/services/AdGuard/adguard-dns"
+      TF_DIR: "terraform/prod/dns/adguard-rewrites"
       STATE_FILE: "/opt/terraform-state/adguard-dns.tfstate"
       TF_VAR_adguard_admin_password: ${{ secrets.ADGUARD_ADMIN_PASSWORD }}
 

@@ -11,9 +11,9 @@ rules, or added with force):
 
 | File | Contains |
 |------|----------|
-| `terraform/prod/servers/VLADGUARD-DNS1/terraform.tfvars` | Proxmox `root@pam` password (real value, not a placeholder) |
-| `terraform/prod/servers/VLBITWARDEN/terraform.tfvars` | Proxmox `root@pam` password (real value) |
-| `terraform/prod/services/AdGuard/adguard-dns/provider.tf` | AdGuard admin password hardcoded in the provider block |
+| ~~`terraform/prod/servers/VLADGUARD-DNS1/terraform.tfvars`~~ | Proxmox `root@pam` password. Removed in the 2026-12 Terraform refactor, **still in Git history** |
+| ~~`terraform/prod/servers/VLBITWARDEN/terraform.tfvars`~~ | Proxmox `root@pam` password. Removed in the refactor, **still in Git history** |
+| ~~`terraform/prod/services/AdGuard/adguard-dns/provider.tf`~~ | AdGuard admin password. Now `var.adguard_admin_password`, **still in Git history** |
 | `docker/vlcentreon/pve/pve.yml` | Two `prometheus@pve` API token secrets |
 | `docker/node01/phpipam/*.yml`, `docker/node01/obsidian-livesync/…` | Database passwords (look like defaults) |
 | Several scripts and role defaults | ntfy topic names. Anyone who knows a topic can read and post to it. |
@@ -23,9 +23,9 @@ rules, or added with force):
 1. **Rotate** the Proxmox root password, the AdGuard admin password and both PVE API tokens.
    The repo is private, but anyone who has ever had access (collaborators, forks,
    clones, CI logs) has these values.
-2. Stop tracking the files: `git rm --cached <file>`. The ignore rules already cover the tfvars.
-3. In `adguard-dns/`, restore `variable "adguard_admin_password"` in `vars.tf` and use
-   `password = var.adguard_admin_password`. CI already passes `TF_VAR_adguard_admin_password`.
+2. ~~Stop tracking the tfvars files~~ and ~~use `var.adguard_admin_password`~~. Both done
+   in the Terraform refactor. All secrets now come from `TF_VAR_*`.
+3. Stop tracking the remaining files: `git rm --cached <file>`.
 4. Move `pve.yml` to `pve.yml.example` and gitignore the real one.
 5. Remove the old values from history (`git filter-repo` or BFG). Rotating them is what
    actually protects you; rewriting history is just cleanup.
@@ -96,19 +96,22 @@ rules, or added with force):
 | Semaphore | `ansible/semaphore` (pinned, :3000) | `docker/node01/semaphore` (`:latest`, :4000) |
 
 These usually come from the VM being changed in the Proxmox UI after Terraform created
-it. Run `terraform plan` in each `servers/*` module to see how far it has drifted, then
-update the tfvars to match reality (or the other way round).
+it. Run `terraform plan` in each `compute/*` root to see how far it has drifted, then
+update that VM's `main.tf` to match reality (or the other way round).
 
 ## 🟡 Terraform & CI
 
-- **The VM modules have no remote state.** Their state exists on one workstation only.
+- **The VM folders have no remote state.** Their state exists on one workstation only.
   Consider a shared backend, such as the same runner directory or an S3-compatible MinIO
   bucket.
-- **The VM modules are copy-pasted.** Nine `main.tf`/`vars.tf` copies have already started
-  to diverge. One module (`modules/proxmox_vm`) plus a small root module per VM, or a
-  single root module with `for_each` over a map of VMs, would remove the duplication.
-- **Leftover directories.** `VLABITWARDEN/` has no tfvars and looks like a leftover from
-  `VLBITWARDEN/`. `VLNODE01/` has no tfvars in the repo.
+- **`compute/vlnode01` has never been applied.** Its specs are unknown (`TODO` in
+  `main.tf`). Fill them in and `terraform import` it.
+- **SSH keys are joined with a space.** Most VMs get both keys on one line, so only the
+  first one works (the second is read as a comment). `main.tf` keeps it as-is to avoid
+  drift. Put each key on its own line (`"key1\nkey2"`) when you're ready to apply.
+- **VLCENTREON was applied with provider `3.0.2-rc08`.** Its local lock file pins rc08,
+  but the config pins rc10. `terraform init -upgrade` is needed there.
+- **Duplicate firewall rules** in the `vlnode01-sg` group in `firewall.tf` (UDP 21027 and UDP 22067 appear twice).
 - **Unpinned images in CI.** The workflows use `hashicorp/terraform:latest`, while the dev
   container pins 1.16.3. Pin the CI image to the same version.
 - **No plan step on PRs.** Workflows run only on push to `main`, so the
