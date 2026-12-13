@@ -19,7 +19,7 @@ jobs:
 
     env:
       TF_DIR: "terraform/prod/network"
-      STATE_FILE: "/opt/terraform-state/firewall.tfstate"
+      STATE_FILE: ${{ secrets.TF_STATE_FILE }}
       TF_VAR_proxmox_admin_password: ${{ secrets.PROXMOX_ADMIN_PASSWORD }}
 
     steps:
