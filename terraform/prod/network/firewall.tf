@@ -606,3 +606,66 @@ resource "proxmox_virtual_environment_firewall_rules" "opencloud_vm_rules" {
     comment        = "Attach OPENCLOUD Security group"
   }
 }
+
+
+# ==========================================================
+# 8. SECURITY GROUP - tailscale-node
+# ==========================================================
+
+resource "proxmox_virtual_environment_cluster_firewall_security_group" "tailscale_sg" {
+  name    = "tailscale-sg"
+  comment = "Default-deny inbound profile for Tailscale Node"
+
+  # --------------------------------------------------------
+  # INBOUND
+  # --------------------------------------------------------
+
+  rule {
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "tcp"
+    dport   = "22"
+    source  = "192.168.100.0/24" # LAN only
+    comment = "Allow SSH"
+    log     = "info"
+  }
+
+  rule {
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "udp"
+    dport   = "41641"
+    comment = "Allow Tailscale UDP traffic"
+    log     = "info"
+  }
+
+  rule {
+    type    = "in"
+    action  = "ACCEPT"
+    proto   = "icmp"
+    comment = "Allow ICMP"
+    log     = "info"
+  }
+}
+
+# =========================================================
+# 7. APPLY TAILSCALE FIREWALL
+# ==========================================================
+
+resource "proxmox_virtual_environment_firewall_options" "tailscale_policy" {
+  node_name    = "orion"
+  vm_id        = 9999
+  enabled      = true
+  input_policy = "DROP"
+}
+
+resource "proxmox_virtual_environment_firewall_rules" "tailscale_vm_rules" {
+  node_name = "orion"
+  vm_id     = 9999
+
+  rule {
+    type           = "in"
+    security_group = proxmox_virtual_environment_cluster_firewall_security_group.tailscale_sg.name
+    comment        = "Attach Tailscale Security group"
+  }
+}
