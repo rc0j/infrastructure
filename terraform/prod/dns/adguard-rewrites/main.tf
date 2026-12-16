@@ -11,11 +11,20 @@ locals {
     "immich"        = "192.168.100.104"
     "immich-ml"     = "192.168.100.103"
     "orion-node02"  = "192.168.100.122"
+    "tailscale-node01" = "192.168.100.102"
+    "drive"         = "192.168.100.101"
   }
 }
 
 resource "adguard_rewrite" "domain" {
   for_each = local.dns_records
+  domain   = each.key
+  answer   = each.value
+}
+
+resource "adguard_rewrite" "domain_secondary" {
+  for_each = local.dns_records
+  provider = adguard.secondary
   domain   = each.key
   answer   = each.value
 }
